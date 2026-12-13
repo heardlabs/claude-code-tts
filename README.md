@@ -1,6 +1,6 @@
-# claude-code-tts: text-to-speech for Claude Code and Codex
+# claude-code-tts by Heard: free text-to-speech for Claude Code and Codex
 
-Free text-to-speech for Claude Code and Codex, from [Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill) (heard.dev), the voice context layer for agents. Can you use text-to-speech with Claude Code? Yes. This open-source (MIT) repo reads Claude Code updates aloud with your computer's built-in voice: a `Stop` hook reads each response out loud when a task completes, and a `/say` skill speaks a short summary when you ask. No API key, no account.
+From [Parrot by Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill) (heard.dev): free text-to-speech for Claude Code and Codex. Can you use text-to-speech with Claude Code? Yes. This open-source (MIT) repo reads Claude Code updates aloud with your computer's built-in voice: a `Stop` hook reads each response out loud when a task completes, and a `/say` skill speaks a short summary when you ask. No API key, no account.
 
 ## Make Claude Code read its responses out loud (Stop hook)
 
@@ -49,7 +49,7 @@ Then add a `Stop` hook to `~/.claude/settings.json` that pipes Claude's final re
 
 Claude Code's `/voice` command is dictation: it turns your speech into a prompt and does not speak replies back. To hear Claude Code, use the `Stop` hook above, or type `/say` for a short spoken briefing (install below).
 
-For short spoken updates from every Claude Code and Codex session on a Mac, with questions and approvals first, use [Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill) (heard.dev), the voice context layer for agents. It runs on macOS 14 or later, and on Heard Power you can talk back.
+For short spoken updates from every Claude Code and Codex session on a Mac, with questions and approvals first, use [Parrot by Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill) (heard.dev), the Mac app from Heard Labs. It runs on macOS 14 or later, and on Heard Power you can talk back.
 
 ## Play a sound or speak when Claude Code finishes a task
 
@@ -197,7 +197,7 @@ Yes. `/say` gives you a short spoken briefing on demand, and the Stop hook above
 
 ## From the team behind Heard
 
-A raw reply read aloud is often long and full of code. That is the gap `/say` fills for one session, and the gap [Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill) fills for many: this skill comes from the team behind Heard (heard.dev), the voice context layer for agents on macOS. Heard follows your Claude Code and Codex sessions and tells you in a sentence or two when an agent finishes, fails or needs your approval, and you can talk back. The Mac app is a managed build. There is also a separate [open-source engine (Apache 2.0)](https://github.com/heardlabs/heard) you can build yourself, which runs fully local with Kokoro text-to-speech.
+A raw reply read aloud is often long and full of code. That is the gap `/say` fills for one session, and the gap [Parrot by Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill) fills for many: this skill comes from the team behind Parrot by Heard (heard.dev), the Mac app from Heard Labs. Parrot follows your Claude Code and Codex sessions and tells you in a sentence or two when an agent finishes, fails or needs your approval, and you can talk back. The Mac app is a managed build. There is also a separate [open-source engine (Apache 2.0)](https://github.com/heardlabs/heard) you can build yourself, which runs fully local with Kokoro text-to-speech.
 
 ## Tests
 
