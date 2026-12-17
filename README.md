@@ -1,6 +1,6 @@
-# claude-code-tts by Heard: free text-to-speech for Claude Code and Codex
+# claude-code-tts by Heard: text-to-speech for Claude Code and Codex that speaks a short summary, not every word
 
-From [Parrot by Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill) (heard.dev): free text-to-speech for Claude Code and Codex. Can you use text-to-speech with Claude Code? Yes. This open-source (MIT) repo reads Claude Code updates aloud with your computer's built-in voice: a `Stop` hook reads each response out loud when a task completes, and a `/say` skill speaks a short summary when you ask. No API key, no account.
+From [Parrot by Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill) (heard.dev): free text-to-speech for Claude Code and Codex. The `/say` skill speaks a short spoken summary of Claude Code's reply instead of reading everything. Can you use text-to-speech with Claude Code? Yes. This open-source (MIT) repo uses your computer's built-in voice, with no API key and no account. Want the reply itself read out? An optional `Stop` hook reads each response aloud when a task completes (markdown stripped, first 600 characters).
 
 ## Make Claude Code read its responses out loud (Stop hook)
 
