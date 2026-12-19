@@ -1,0 +1,35 @@
+{
+  "name": "heard-claude-code-tts",
+  "version": "1.0.0",
+  "description": "Text-to-speech hook for Claude Code: speak when a task completes. Free, MIT, no API key. By Heard (heard.dev).",
+  "keywords": [
+    "claude-code",
+    "claude code",
+    "text-to-speech",
+    "tts",
+    "read aloud",
+    "hooks",
+    "claude-code-hooks",
+    "stop-hook",
+    "codex",
+    "heard"
+  ],
+  "homepage": "https://github.com/heardlabs/claude-code-tts#readme",
+  "bugs": "https://github.com/heardlabs/claude-code-tts/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/heardlabs/claude-code-tts.git"
+  },
+  "license": "MIT",
+  "author": "Heard Labs (https://heard.dev)",
+  "bin": {
+    "heard-claude-code-tts": "install.sh"
+  },
+  "files": [
+    "install.sh",
+    "plugins/say/skills/say/SKILL.md",
+    "plugins/say/skills/say/speak.sh",
+    "README.md",
+    "LICENSE"
+  ]
+}
