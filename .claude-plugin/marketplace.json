@@ -5,13 +5,13 @@
     "email": "hello@heardlabs.ai"
   },
   "metadata": {
-    "description": "Spoken briefings for Claude Code and Codex."
+    "description": "Heard (heard.dev): free spoken briefings and read-aloud for Claude Code and Codex."
   },
   "plugins": [
     {
       "name": "say",
       "source": "./plugins/say",
-      "description": "/say speaks a short briefing (context, outcome, next action and owner) with your computer's built-in voice.",
+      "description": "Heard claude-code-tts: /say speaks a short briefing (context, outcome, next action and owner) with your computer's built-in voice.",
       "homepage": "https://github.com/heardlabs/claude-code-tts",
       "category": "productivity"
     }
