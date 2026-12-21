@@ -33,6 +33,9 @@ check "copies the skill, speak.sh executable" '[ -f "$cfg/skills/say/SKILL.md" ]
 check "installed files match the repo" \
   'cmp -s "$cfg/skills/say/speak.sh" "$here/../plugins/say/skills/say/speak.sh" && cmp -s "$cfg/skills/say/SKILL.md" "$here/../plugins/say/skills/say/SKILL.md"'
 check "does not install the Codex skill unless asked" '[ ! -e "$work/home/.agents/skills/say" ]'
+check "copies summary-mode.sh, executable and identical" \
+  '[ -x "$cfg/skills/say/summary-mode.sh" ] && cmp -s "$cfg/skills/say/summary-mode.sh" "$here/../plugins/say/skills/say/summary-mode.sh"'
+check "adds no UserPromptSubmit hook unless --summary" '[ "$(q ".hooks.UserPromptSubmit // [] | length")" = 0 ]' "$(cat "$s")"
 
 # The installed hook command runs: a fake say engine on PATH receives the reply text.
 mkdir -p "$work/bin"
@@ -83,6 +86,36 @@ check "--no-hook keeps the skill" '[ -x "$cfg/skills/say/speak.sh" ]'
 # 5. --with-codex also installs the skill for Codex
 inst --with-codex
 check "--with-codex installs the skill in ~/.agents/skills" '[ -x "$work/home/.agents/skills/say/speak.sh" ]'
+
+# 5b. --summary: a UserPromptSubmit hook next to the user's own, not async, idempotent
+jq '.hooks.UserPromptSubmit = [{"hooks":[{"type":"command","command":"echo my-context"}]}]' "$s" > "$work/t" && cat "$work/t" > "$s"
+jq '.hooks.UserPromptSubmit = [{"hooks":[{"type":"command","command":"echo my-context"}]}]' "$work/original.json" > "$work/t" && cat "$work/t" > "$work/original.json"
+inst --summary; rc=$?
+check "--summary installs (exit 0)" '[ $rc -eq 0 ]' "$(cat "$work/out")"
+check "--summary adds one UserPromptSubmit hook, keeps the user's" \
+  '[ "$(q ".hooks.UserPromptSubmit | length")" = 2 ] && [ "$(q ".hooks.UserPromptSubmit[0].hooks[0].command")" = "echo my-context" ]' "$(jq -c .hooks.UserPromptSubmit "$s")"
+scmd="$(q ".hooks.UserPromptSubmit[1].hooks[0].command")"
+check "summary hook runs summary-mode.sh and is not async" \
+  'echo "$scmd" | grep -q "skills/say/summary-mode.sh" && [ "$(q ".hooks.UserPromptSubmit[1].hooks[0].async // false")" = false ]' "$scmd"
+check "summary hook prints the <spoken> instruction" \
+  'echo "{\"prompt\":\"hi\"}" | sh -c "$scmd" | grep -q "<spoken>"'
+check "--summary keeps exactly one Stop hook of ours" \
+  '[ "$(jq "[.hooks.Stop[].hooks[] | .command | select(test(\"speak.sh\"))] | length" "$s")" = 1 ]' "$(jq -c .hooks.Stop "$s")"
+inst --summary
+check "second --summary does not duplicate" '[ "$(q ".hooks.UserPromptSubmit | length")" = 2 ] && [ "$(q ".hooks.Stop | length")" = 2 ]' "$(jq -c .hooks "$s")"
+cmd="$(jq -r '[.hooks.Stop[].hooks[] | .command | select(test("speak.sh"))][0]' "$s")"
+rm -f "$work/said"
+printf '%s' '{"last_assistant_message":"Long reply with `code` and a table.\n\n<spoken>On the login test, the fix is in and tests pass. Your call to merge.</spoken>"}' \
+  | SAY_LOG="$work/said" PATH="$work/bin:$PATH" TMPDIR="$work" sh -c "$cmd"
+for _ in $(seq 1 50); do [ -s "$work/said" ] && break; sleep 0.1; done
+check "in summary mode the Stop hook speaks only the <spoken> line" \
+  'grep -q "^On the login test, the fix is in and tests pass. Your call to merge.$" "$work/said" && ! grep -q "Long reply" "$work/said"' "$(cat "$work/said" 2>/dev/null)"
+inst --summary --no-hook; rc=$?
+check "--summary with --no-hook is refused (exit 64), nothing changed" '[ $rc -eq 64 ] && [ "$(q ".hooks.UserPromptSubmit | length")" = 2 ]' "$(cat "$work/out")"
+inst
+check "a plain install turns summary mode off again" \
+  '[ "$(q ".hooks.UserPromptSubmit | length")" = 1 ] && [ "$(q ".hooks.UserPromptSubmit[0].hooks[0].command")" = "echo my-context" ]' "$(jq -c .hooks.UserPromptSubmit "$s")"
+inst --summary
 
 # 6. uninstall restores the user's hooks and removes only our skill folders
 inst --uninstall
