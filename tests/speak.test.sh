@@ -55,6 +55,20 @@ run "$work/b1" "$(printf 'a%.0s' $(seq 1 900))" >/dev/null
 waitlog "$work/log.espeak-ng" 1; n="$(cut -d'|' -f3 "$work/log.espeak-ng" | tr -d '\n' | wc -c)"
 [ "$n" -eq 600 ] && ok "caps text at 600 characters" || bad "caps text at 600 characters" "got $n"
 
+# 5b. summary mode: a <spoken>...</spoken> block is spoken alone (the last one if several)
+rm -f "$work/log.espeak-ng"
+run "$work/b1" $'Here is a long reply with `code`.\n\n<spoken>Login fix is in, tests pass. Your call.</spoken>' >/dev/null
+waitlog "$work/log.espeak-ng" 1 && grep -q '|--stdin|Login fix is in, tests pass. Your call.$' "$work/log.espeak-ng" \
+  && ok "speaks only the <spoken> block" || bad "speaks only the <spoken> block" "$(cat "$work/log.espeak-ng")"
+rm -f "$work/log.espeak-ng"
+run "$work/b1" '<spoken>old</spoken> text <spoken>new one</spoken> tail' >/dev/null
+waitlog "$work/log.espeak-ng" 1 && grep -q '|--stdin|new one$' "$work/log.espeak-ng" \
+  && ok "uses the last <spoken> block" || bad "uses the last <spoken> block" "$(cat "$work/log.espeak-ng")"
+rm -f "$work/log.espeak-ng"
+run "$work/b1" 'Reply text. <spoken>  </spoken>' >/dev/null
+waitlog "$work/log.espeak-ng" 1 && grep -q '|--stdin|Reply text\. *$' "$work/log.espeak-ng" \
+  && ok "an empty <spoken> block falls back to the reply, tags not read" || bad "an empty <spoken> block falls back to the reply" "$(cat "$work/log.espeak-ng")"
+
 # 6. empty text
 run "$work/b1" "   " >/dev/null 2>&1; [ $? -eq 1 ] && ok "empty text exits 1" || bad "empty text exits 1"
 

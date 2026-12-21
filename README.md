@@ -1,6 +1,6 @@
 # Heard claude-code-tts: text-to-speech for Claude Code and Codex that speaks a short summary, not every word
 
-Free read-aloud hook for Claude Code by Heard (heard.dev), the makers of [Parrot by Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill). It works with Codex too. The `/say` skill speaks a short spoken summary of Claude Code's reply instead of reading everything. Can you use text-to-speech with Claude Code? Yes. This open-source (MIT) repo uses your computer's built-in voice, with no API key and no account. Want the reply itself read out? An optional `Stop` hook reads each response aloud when a task completes (markdown stripped, first 600 characters).
+Free read-aloud hook for Claude Code by Heard (heard.dev), the makers of [Parrot by Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill). It works with Codex too. The `/say` skill speaks a short spoken summary of Claude Code's reply instead of reading everything. Can you use text-to-speech with Claude Code? Yes. This open-source (MIT) repo uses your computer's built-in voice, with no API key and no account. Want the reply itself read out? An optional `Stop` hook reads each response aloud when a task completes (markdown stripped, first 600 characters), or, in summary mode (`--summary`), only a one-line spoken summary that Claude writes at the end of every reply.
 
 ## Make Claude Code read its responses out loud (Stop hook)
 
@@ -10,7 +10,7 @@ One command installs the `/say` skill and a `Stop` hook that reads each Claude C
 curl -fsSL https://raw.githubusercontent.com/heardlabs/claude-code-tts/main/install.sh | bash
 ```
 
-It copies the skill to `~/.claude/skills/say`, merges the hook into `~/.claude/settings.json` with `jq`, keeps your other hooks and backs the file up first. Running it again updates the install without adding a second voice. Add `--with-codex` to also install `$say` for Codex, `--no-hook` for the skill alone, or `--uninstall` to remove only what it added. From a clone: `bash claude-code-tts/install.sh`.
+It copies the skill to `~/.claude/skills/say`, merges the hook into `~/.claude/settings.json` with `jq`, keeps your other hooks and backs the file up first. Running it again updates the install without adding a second voice. Add `--summary` for [summary mode](#summary-mode-a-short-spoken-summary-of-every-reply-automatically), `--with-codex` to also install `$say` for Codex, `--no-hook` for the skill alone, or `--uninstall` to remove only what it added. From a clone: `bash claude-code-tts/install.sh`.
 
 **By hand,** if you prefer to edit the file yourself, first get the speech script:
 
@@ -42,8 +42,22 @@ Then add a `Stop` hook to `~/.claude/settings.json` that pipes Claude's final re
 
 - **Why `last_assistant_message`:** the Stop hook input carries Claude's final reply in that field. The [hooks docs](https://code.claude.com/docs/en/hooks) recommend it over reading `transcript_path` for read-aloud hooks, because the transcript file may not include the final message yet when Stop fires.
 - **Why `"async": true`:** the hook runs in the background, so Claude never waits for the voice.
-- **What you hear:** the raw reply, with markdown stripped and capped at 600 characters by `speak.sh`, using `say` on macOS, `spd-say` or `espeak-ng` on Linux, and System.Speech on Windows. Parallel sessions queue instead of talking over each other.
+- **What you hear:** the raw reply (or only its `<spoken>` line in summary mode), with markdown stripped and capped at 600 characters by `speak.sh`, using `say` on macOS, `spd-say` or `espeak-ng` on Linux, and System.Speech on Windows. Parallel sessions queue instead of talking over each other.
 - **Check it:** run `/hooks` in Claude Code to see the Stop hook listed, then ask Claude anything short.
+
+## Summary mode: a short spoken summary of every reply, automatically
+
+By default the Stop hook reads the start of the raw reply. Summary mode speaks a short summary of every reply instead, without typing `/say` and without an API key:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/heardlabs/claude-code-tts/main/install.sh | bash -s -- --summary
+```
+
+- **How it works:** it also adds a `UserPromptSubmit` hook, [`summary-mode.sh`](plugins/say/skills/say/summary-mode.sh). Claude Code adds that hook's output to Claude's context with each prompt ([hooks docs](https://code.claude.com/docs/en/hooks)). It asks Claude to end every reply with one line, `<spoken>...</spoken>`, of at most 35 words: which task, how it went, and who moves next. The Stop hook then speaks only that line.
+- **No extra model call:** the same Claude turn writes the summary, so there is no second request and no key. The cost is a short instruction added to each prompt, and the summary line shows at the end of each reply.
+- **If a reply has no `<spoken>` line,** the hook reads the reply as before (first 600 characters).
+- **Turn it off:** run the installer again without `--summary`, or with `--uninstall` to remove everything it added.
+- **Claude Code only.** In Codex, use `$say` for a spoken summary on demand.
 
 ## Let Claude Code speak to you, not just take voice input
 
@@ -192,6 +206,9 @@ No. The text goes straight to your computer's built-in voice. Nothing leaves the
 **Can it speak automatically every time the agent finishes?**
 Yes, with a Claude Code `Stop` hook. See [the Stop hook section](#make-claude-code-read-its-responses-out-loud-stop-hook) at the top for the exact settings.
 
+**Can it summarize every reply automatically, not only when I type /say?**
+Yes. Install with `--summary` and Claude ends each reply with a one-line spoken summary that the Stop hook reads aloud. See [summary mode](#summary-mode-a-short-spoken-summary-of-every-reply-automatically).
+
 **Can I listen to Claude Code output instead of reading dense terminal text?**
 Yes. `/say` gives you a short spoken briefing on demand, and the Stop hook above reads each final reply aloud as it lands.
 
@@ -201,8 +218,8 @@ A raw reply read aloud is often long and full of code. That is the gap `/say` fi
 
 ## Tests
 
-- `bash tests/install.test.sh`: 23 checks on `install.sh` (merges without overwriting, backs up first, safe to run twice, replaces the hand-written hook instead of adding a second voice, leaves a `say` skill it did not install alone, uninstall restores your hooks exactly). Runs in CI.
-- `bash tests/speak.test.sh`: 18 checks on the speech script with fake voice engines (engines and options, stdin, markdown stripping, length cap, background playback, queueing without overlap, stale locks). Runs in CI.
+- `bash tests/install.test.sh`: 34 checks on `install.sh` (merges without overwriting, backs up first, safe to run twice, replaces the hand-written hook instead of adding a second voice, summary mode on and off, leaves a `say` skill it did not install alone, uninstall restores your hooks exactly). Runs in CI.
+- `bash tests/speak.test.sh`: 21 checks on the speech script with fake voice engines (engines and options, stdin, markdown stripping, the `<spoken>` summary line, length cap, background playback, queueing without overlap, stale locks). Runs in CI.
 - `node tests/eval/run.mjs`: briefing quality. 17 scenarios (done, failed, blocked on a secret, two, three and six-option decisions, destructive approval, path-heavy and number-heavy updates, all three lengths, literal text). Each runs a real headless Claude Code session with the skill, captures what it says, checks word limits and that no paths, URLs or code are read aloud, then a judge model grades context, outcome, owner, whether you could act on it, and faithfulness. Needs the `claude` CLI.
 
 ## License

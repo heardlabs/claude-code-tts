@@ -7,6 +7,13 @@
 set -u
 
 if [ $# -gt 0 ]; then text="$*"; else text="$(cat)"; fi
+# A reply that holds a <spoken>...</spoken> block (summary mode, see summary-mode.sh) is
+# spoken as that block only: the last one, if there are several.
+if [[ "$text" == *"<spoken>"*"</spoken>"* ]]; then
+  block="${text##*<spoken>}"; block="${block%%</spoken>*}"
+  [ -n "${block//[[:space:]]/}" ] && text="$block"
+fi
+text="${text//<spoken>/}"; text="${text//<\/spoken>/}"
 # Strip markdown marks and newlines, cap the length so a long reply is not read for minutes.
 text="$(printf '%s' "$text" | tr -d '`*_#>' | tr '\n\r\t' '   ' | cut -c1-600)"
 [ -n "${text// /}" ] || { echo "speak.sh: nothing to say" >&2; exit 1; }
