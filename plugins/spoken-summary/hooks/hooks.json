@@ -1,0 +1,27 @@
+{
+  "description": "Asks Claude to end every reply with a one-line spoken summary, and speaks that line when the reply is done.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh\" prompt",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh\" stop",
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}

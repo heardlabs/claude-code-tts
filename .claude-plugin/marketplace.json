@@ -14,6 +14,13 @@
       "description": "Heard claude-code-tts: /say speaks a short briefing (context, outcome, next action and owner) with your computer's built-in voice.",
       "homepage": "https://github.com/heardlabs/claude-code-tts",
       "category": "productivity"
+    },
+    {
+      "name": "spoken-summary",
+      "source": "./plugins/spoken-summary",
+      "description": "Heard claude-code-tts: speaks a one-line summary of every Claude Code reply automatically, with your computer's built-in voice. Adds a UserPromptSubmit and a Stop hook. Needs jq.",
+      "homepage": "https://github.com/heardlabs/claude-code-tts",
+      "category": "productivity"
     }
   ]
 }

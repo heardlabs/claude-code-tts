@@ -1,6 +1,28 @@
 # Heard claude-code-tts: text-to-speech for Claude Code and Codex that speaks a short summary, not every word
 
-Free read-aloud hook for Claude Code by Heard (heard.dev), the makers of [Parrot by Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill). It works with Codex too. The `/say` skill speaks a short spoken summary of Claude Code's reply instead of reading everything. Can you use text-to-speech with Claude Code? Yes. This open-source (MIT) repo uses your computer's built-in voice, with no API key and no account. Want the reply itself read out? An optional `Stop` hook reads each response aloud when a task completes (markdown stripped, first 600 characters), or, in summary mode (`--summary`), only a one-line spoken summary that Claude writes at the end of every reply.
+Free read-aloud hook for Claude Code by Heard (heard.dev), the makers of [Parrot by Heard](https://heard.dev/?utm_source=github&utm_medium=organic&utm_campaign=say-skill). It works with Codex too. The `/say` skill speaks a short spoken summary of Claude Code's reply instead of reading everything. Can you use text-to-speech with Claude Code? Yes. This open-source (MIT) repo uses your computer's built-in voice, with no API key and no account. Want the reply itself read out? An optional `Stop` hook reads each response aloud when a task completes (markdown stripped, first 600 characters), or, with the `spoken-summary` plugin or in summary mode (`--summary`), only a one-line spoken summary that Claude writes at the end of every reply.
+
+## Hear a one-line summary of every reply (Claude Code plugin)
+
+Two commands install the `spoken-summary` plugin. Claude then ends every reply with a one-line summary, and your computer's built-in voice speaks that line (needs `jq`):
+
+```bash
+claude plugin marketplace add heardlabs/claude-code-tts
+claude plugin install spoken-summary@heard-say
+```
+
+Start a new Claude Code session, or type `/reload-plugins` in an open one. To remove it:
+
+```bash
+claude plugin uninstall spoken-summary@heard-say
+```
+
+- **How it works:** the plugin adds the same two hooks as [summary mode](#summary-mode-a-short-spoken-summary-of-every-reply-automatically): a `UserPromptSubmit` hook that asks Claude for the line, and a `Stop` hook that speaks it. The line also appears on screen, as `<spoken>...</spoken>`. If a reply has no such line, the start of the reply is read (first 600 characters).
+- **With the installer below as well:** only one of them speaks. While the installer's `Stop` hook is in your user or project settings, that hook speaks and the plugin's stays silent, whichever you installed first. If you ran the installer before it had `--summary`, run it again, or it keeps reading the raw reply.
+- **In a one-shot `claude -p` run** you may hear nothing, because Claude Code can exit before the background hook starts the voice.
+- **Without `jq` or a voice engine** the plugin does nothing and shows no error.
+- **Systems:** the plugin uses the same speech script as the installer ([supported systems](#supported-systems)). Its hooks are tested on Linux with stand-in voice engines, not yet on macOS or Windows. They are Bash scripts, so on Windows Claude Code needs Git Bash or WSL.
+- **Claude Code only.** It does not include `/say`, which is the separate `say` plugin ([install](#install)).
 
 ## Make Claude Code read its responses out loud (Stop hook)
 
@@ -161,7 +183,7 @@ cp -r claude-code-tts/plugins/say/skills/say ~/.claude/skills/
 cp -r claude-code-tts/plugins/say/skills/say ~/.agents/skills/
 ```
 
-**Claude Code, as a plugin** (the command is then `/say:say`):
+**Claude Code, `/say` as a plugin** (the command is then `/say:say`; for automatic summaries, install the [`spoken-summary` plugin](#hear-a-one-line-summary-of-every-reply-claude-code-plugin)):
 
 ```bash
 claude plugin marketplace add heardlabs/claude-code-tts
@@ -204,10 +226,10 @@ Yes. Copy the skill into `~/.agents/skills` and type `$say` in Codex.
 No. The text goes straight to your computer's built-in voice. Nothing leaves the machine.
 
 **Can it speak automatically every time the agent finishes?**
-Yes, with a Claude Code `Stop` hook. See [the Stop hook section](#make-claude-code-read-its-responses-out-loud-stop-hook) at the top for the exact settings.
+Yes, with a Claude Code `Stop` hook. See [the Stop hook section](#make-claude-code-read-its-responses-out-loud-stop-hook) for the exact settings.
 
 **Can it summarize every reply automatically, not only when I type /say?**
-Yes. Install with `--summary` and Claude ends each reply with a one-line spoken summary that the Stop hook reads aloud. See [summary mode](#summary-mode-a-short-spoken-summary-of-every-reply-automatically).
+Yes. Install the [`spoken-summary` plugin](#hear-a-one-line-summary-of-every-reply-claude-code-plugin), or run the installer with `--summary`, and Claude ends each reply with a one-line spoken summary that the Stop hook reads aloud. See [summary mode](#summary-mode-a-short-spoken-summary-of-every-reply-automatically).
 
 **Can I listen to Claude Code output instead of reading dense terminal text?**
 Yes. `/say` gives you a short spoken briefing on demand, and the Stop hook above reads each final reply aloud as it lands.
@@ -220,6 +242,7 @@ A raw reply read aloud is often long and full of code. That is the gap `/say` fi
 
 - `bash tests/install.test.sh`: 34 checks on `install.sh` (merges without overwriting, backs up first, safe to run twice, replaces the hand-written hook instead of adding a second voice, summary mode on and off, leaves a `say` skill it did not install alone, uninstall restores your hooks exactly). Runs in CI.
 - `bash tests/speak.test.sh`: 21 checks on the speech script with fake voice engines (engines and options, stdin, markdown stripping, the `<spoken>` summary line, length cap, background playback, queueing without overlap, stale locks). Runs in CI.
+- `bash tests/plugin.test.sh`: 36 checks on the `spoken-summary` plugin with fake voice engines (what it registers, speaks only the summary line, one voice together with every form of the installer's hook, exit 0 on malformed input, no `jq` or no voice engine). Runs in CI, started by `tests/install.test.sh`.
 - `node tests/eval/run.mjs`: briefing quality. 17 scenarios (done, failed, blocked on a secret, two, three and six-option decisions, destructive approval, path-heavy and number-heavy updates, all three lengths, literal text). Each runs a real headless Claude Code session with the skill, captures what it says, checks word limits and that no paths, URLs or code are read aloud, then a judge model grades context, outcome, owner, whether you could act on it, and faithfulness. Needs the `claude` CLI.
 
 ## License

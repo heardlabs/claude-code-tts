@@ -1,0 +1,2 @@
+# A CRLF checkout would make bash fail with a syntax error (exit 2), which blocks a prompt hook.
+*.sh text eol=lf
