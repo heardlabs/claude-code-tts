@@ -1,0 +1,11 @@
+{
+  "name": "spoken-summary",
+  "version": "1.0.0",
+  "description": "Heard claude-code-tts, automatic spoken summaries for Claude Code: Claude ends every reply with a one-line summary and a Stop hook speaks only that line with your computer's built-in voice. Needs jq.",
+  "author": { "name": "Heard", "url": "https://heard.dev" },
+  "homepage": "https://github.com/heardlabs/claude-code-tts",
+  "privacyPolicyUrl": "https://heard.dev/privacy",
+  "repository": "https://github.com/heardlabs/claude-code-tts",
+  "license": "MIT",
+  "keywords": ["text-to-speech", "tts", "voice", "claude code", "summary", "hooks"]
+}

@@ -150,4 +150,8 @@ check "without jq: exit 69 with an install hint" '[ $rc -eq 69 ] && grep -q "bre
 
 echo
 echo "$pass passed, $fail failed"
+
+# The spoken-summary plugin's tests run from here so that the CI job for this file covers them.
+echo
+bash "$here/plugin.test.sh" || fail=$((fail+1))
 [ "$fail" -eq 0 ]
